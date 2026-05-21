@@ -2,11 +2,13 @@
 
 namespace App\Providers;
 
+use App\Support\Tenancy\TenantDatabaseName;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Stancl\Tenancy\DatabaseConfig;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -24,6 +26,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        $this->configureTenancy();
     }
 
     /**
@@ -45,6 +48,13 @@ class AppServiceProvider extends ServiceProvider
                 ->symbols()
                 ->uncompromised()
             : null,
+        );
+    }
+
+    protected function configureTenancy(): void
+    {
+        DatabaseConfig::generateDatabaseNamesUsing(
+            fn ($tenant): string => TenantDatabaseName::fromTenantKey((string) $tenant->getTenantKey()),
         );
     }
 }
